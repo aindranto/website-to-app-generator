@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Website to App Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6f3; --surface:#ffffff; --surface2:#eef2ee; --ink:#14201a; --muted:#5a6b60; --line:#d9e2da;
+  --brand:#0f766e; --brand-ink:#ffffff; --amber:#b45309; --amber-bg:#fef3c7; --amber-ink:#78350f;
+  --red:#b91c1c; --red-bg:#fee2e2; --ok:#166534; --ok-bg:#dcfce7;
+  --code-bg:#0f1f1a; --code-ink:#d1fae5;
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0d1512; --surface:#16211c; --surface2:#1c2b24; --ink:#e6f0e9; --muted:#9db3a5; --line:#2a3d33; --amber-bg:#3a2a08; --amber-ink:#fcd34d; --red-bg:#3a1212; --ok-bg:#123524; --code-bg:#08120e; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:16px}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:44px}
+input,select,textarea{font:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 64px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.1;margin:0 0 8px;letter-spacing:-.02em}
+.lede{color:var(--muted);max-width:720px;margin:0 0 6px;font-size:17px}
+.meta{font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr;gap:18px;margin-top:22px}
+@media(min-width:960px){.grid{grid-template-columns:420px 1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.card h2{margin:0 0 4px;font-size:19px}
+.card h3{margin:18px 0 6px;font-size:15px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+label.f{display:block;margin:0 0 14px}
+label.f span{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+label.f small{display:block;color:var(--muted);font-weight:400;margin-top:4px;font-size:13px}
+input[type="text"],input[type="url"],select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+input[type="color"]{width:64px;height:44px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+input[type="file"]{width:100%}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 14px}
+legend{font-weight:700;font-size:14px;padding:0 4px}
+.radio{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;min-height:44px;cursor:pointer}
+.radio input{width:20px;height:20px;margin-top:2px;flex:none}
+.radio b{display:block;font-size:14px}
+.radio small{color:var(--muted);font-size:13px}
+.err{color:var(--red);font-size:13px;font-weight:600;margin-top:4px}
+label.f span.err{display:none}
+label.f span.err.on{display:block}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.badge-amber{background:var(--amber-bg);color:var(--amber-ink)}
+.badge-ok{background:var(--ok-bg);color:var(--ok)}
+.badge-red{background:var(--red-bg);color:var(--red)}
+.alert{border-radius:10px;padding:12px 14px;font-size:14px;margin:12px 0}
+.alert-amber{background:var(--amber-bg);color:var(--amber-ink)}
+.alert-red{background:var(--red-bg);color:var(--ink)}
+.alert-ok{background:var(--ok-bg);color:var(--ink)}
+/* phone preview */
+.phone{width:250px;max-width:100%;margin:0 auto;border:10px solid #111;border-radius:36px;overflow:hidden;background:#fff;color:#111;box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.phone-bar{padding:10px 12px;color:#fff;font-size:12px;display:flex;justify-content:space-between}
+.phone-body{padding:22px 16px 28px;text-align:center}
+.phone-icon{width:72px;height:72px;border-radius:18px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:36px;overflow:hidden;background:#eee}
+.phone-icon img{width:100%;height:100%;object-fit:cover}
+.phone-name{font-weight:800;font-size:17px;word-break:break-word}
+.phone-url{font-size:12px;color:#666;word-break:break-all;margin-top:4px}
+.phone-btn{margin-top:16px;display:inline-block;padding:9px 18px;border-radius:999px;color:#fff;font-weight:700;font-size:13px}
+/* tracks */
+.tracks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.track-btn{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 6px;cursor:pointer;font-weight:700;font-size:14px;line-height:1.3}
+.track-btn small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:2px}
+.track-btn.active{border-color:var(--brand);background:var(--surface2)}
+.track-btn.rec{box-shadow:inset 0 0 0 1px var(--brand)}
+pre.code{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:14px;overflow-x:auto;font-family:"JetBrains Mono",monospace;font-size:12.5px;line-height:1.6;max-height:460px;overflow-y:auto;white-space:pre-wrap;word-break:break-word}
+.filelist{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.file-chip{border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer;font-size:13px;font-weight:600;min-height:40px}
+.file-chip.active{border-color:var(--brand);background:var(--brand);color:var(--brand-ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer;font-size:15px;text-decoration:none}
+.btn-primary{background:var(--brand);color:var(--brand-ink)}
+.btn-ghost{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+ol.steps{padding-left:20px;margin:8px 0}
+ol.steps li{margin-bottom:8px;font-size:14.5px}
+code{font-family:"JetBrains Mono",monospace;font-size:.88em;background:var(--surface2);padding:1px 5px;border-radius:5px}
+pre.code code{background:none;padding:0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;background:#14201a;color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;font-weight:600;max-width:92vw;text-align:center;display:none;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.toast.on{display:block}
+.kv{font-size:13px;color:var(--muted)}
+details{border:1px solid var(--line);border-radius:10px;padding:6px 14px;margin:10px 0;background:var(--surface)}
+summary{cursor:pointer;font-weight:700;padding:8px 0}
+footer{margin-top:28px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Ubah website jadi aplikasi Android</h1>
+  <p class="lede">Isi satu form sekali. Generator ini menyusun paket file yang benar untuk jalurnya — TWA, Capacitor, atau WebView — lengkap dengan panduan build-nya. Compile APK/AAB tetap kamu lakukan mengikuti panduan (Bubblewrap / Android Studio / tool GitHub), generator ini menyiapkan file &amp; templatenya.</p>
+  <p class="meta">Versi generator v3.1 · Data versi per 3 Desember 2026 · Play Store mewajibkan target API 36 sejak 31 Agustus 2026</p>
+
+  <div class="grid">
+    <!-- ============ FORM ============ -->
+    <section class="card" aria-label="Form generator">
+      <h2>1 · Isi form ini sekali</h2>
+      <p class="sub">Ganti jalur kapan pun — isian form tidak hilang dan semua file langsung berubah.</p>
+      <form id="form" novalidate>
+        <label class="f"><span>URL website *</span>
+          <input type="url" id="f-url" value="https://contoh-toko.id" placeholder="https://website-kamu.id" autocomplete="off">
+          <span class="err" id="e-url">URL harus HTTPS (localhost boleh HTTP).</span>
+          <small>Wajib HTTPS untuk PWA &amp; TWA, kecuali localhost untuk uji lokal.</small>
+        </label>
+        <div class="row2">
+          <label class="f"><span>Nama aplikasi *</span>
+            <input type="text" id="f-name" value="Toko Contoh" maxlength="50">
+            <span class="err" id="e-name">Nama aplikasi tidak boleh kosong.</span>
+          </label>
+          <label class="f"><span>Nama pendek</span>
+            <input type="text" id="f-short" value="TokoContoh" maxlength="12">
+            <small>Maks. 12 karakter, tampil di layar utama.</small>
+          </label>
+        </div>
+        <label class="f"><span>Package ID / App ID</span>
+          <input type="text" id="f-pkg" value="id.contoh.toko" autocomplete="off">
+          <small>Format domain terbalik, contoh: <code>id.toko.kamu</code>. Harus unik di Play Store.</small>
+        </label>
+        <div class="row2">
+          <label class="f"><span>Warna tema</span><input type="color" id="f-theme" value="#0f766e"></label>
+          <label class="f"><span>Warna latar</span><input type="color" id="f-bg" value="#ffffff"></label>
+        </div>
+        <label class="f"><span>Ikon — unggah PNG</span>
+          <input type="file" id="f-icon" accept="image/png,image/jpeg,image/webp">
+          <small id="icon-info">Belum ada ikon diunggah. Minimal 192px, disarankan 512px. Generator membuat versi 192, 512, dan maskable 512 dari berkas ini.</small>
+        </label>
+        <label class="f"><span>…atau konsep ikon dari emoji (hanya konsep awal)</span>
+          <input type="text" id="f-emoji" maxlength="4" placeholder="mis. 🛍 — akan digambar ulang jadi PNG">
+          <small>Emoji hanya titik awal konsep. Ikon yang masuk paket selalu PNG hasil render (dari unggahan atau gambar emoji di kanvas) ukuran 192/512/maskable — bukan berkas emoji.</small>
+        </label>
+
+        <fieldset>
+          <legend>Website ini milik siapa?</legend>
+          <label class="radio"><input type="radio" name="own" value="own" checked><span><b>Milik saya</b><small>Saya bisa mengakses file &amp; domain-nya (hosting, DNS, folder <code>.well-known</code>).</small></span></label>
+          <label class="radio"><input type="radio" name="own" value="other"><span><b>Bukan milik saya</b><small>Saya hanya pengunjung. Tidak bisa mengubah file di domain itu.</small></span></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Target rilis</legend>
+          <label class="radio"><input type="radio" name="target" value="play" checked><span><b>Play Store</b><small>Rilis publik lewat Google Play (target API 36 wajib).</small></span></label>
+          <label class="radio"><input type="radio" name="target" value="sideload"><span><b>Sideload pribadi</b><small>Pasang langsung di HP sendiri, tidak lewat Play Store.</small></span></label>
+          <label class="radio"><input type="radio" name="target" value="ios"><span><b>Android + iOS</b><small>Satu basis kode untuk dua platform.</small></span></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Apakah situsmu sudah PWA? *</legend>
+          <label class="radio"><input type="radio" name="pwa" value="yes"><span><b>Sudah</b><small>Chrome menawarkan “Install app” / situs bisa dipasang ke layar utama.</small></span></label>
+          <label class="radio"><input type="radio" name="pwa" value="no" checked><span><b>Belum / tidak</b><small>Belum ada manifest + service worker yang membuat situs bisa di-install.</small></span></label>
+          <label class="radio"><input type="radio" name="pwa" value="unknown"><span><b>Belum tahu</b><small>Cek manual: buka situs di Chrome Android → menu ⋮ → kalau ada “Install app”, berarti sudah PWA.</small></span></label>
+          <small>Generator statis ini tidak bisa memeriksa situsmu dari browser (terhalang CORS), jadi status PWA diisi manual. Rekomendasi TWA bersifat <b>bersyarat</b> pada jawaban ini.</small>
+        </fieldset>
+      </form>
+    </section>
+
+    <!-- ============ OUTPUT ============ -->
+    <div>
+      <section class="card" aria-label="Rekomendasi dan pratinjau">
+        <h2>2 · Rekomendasi jalur</h2>
+        <div id="rec-box"></div>
+        <div class="tracks" role="group" aria-label="Pilih jalur">
+          <button type="button" class="track-btn" data-track="1">Jalur 1 · TWA<small>Bubblewrap / PWABuilder</small></button>
+          <button type="button" class="track-btn" data-track="2">Jalur 2 · Capacitor<small>Android + iOS, push native</small></button>
+          <button type="button" class="track-btn" data-track="3">Jalur 3 · WebView<small>Wrapper sideload</small></button>
+        </div>
+        <div id="track-warn"></div>
+        <h3>Pratinjau di HP</h3>
+        <div class="phone" aria-label="Pratinjau tampilan aplikasi">
+          <div class="phone-bar" id="pv-bar"><span>09.41</span><span>5G ▂▄▆</span></div>
+          <div class="phone-body">
+            <div class="phone-icon" id="pv-icon">🛍</div>
+            <div class="phone-name" id="pv-name">Toko Contoh</div>
+            <div class="phone-url" id="pv-url">contoh-toko.id</div>
+            <span class="phone-btn" id="pv-btn">Buka Aplikasi</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="File hasil generate" style="margin-top:18px">
+        <h2>3 · File paket <span class="badge badge-ok" id="file-count"></span></h2>
+        <p class="sub">Klik nama file untuk melihat isinya. Semua file dibuat ulang otomatis setiap kamu mengubah form atau jalur.</p>
+        <div class="filelist" id="filelist"></div>
+        <pre class="code" id="codeview" tabindex="0"></pre>
+        <div class="btn-row">
+          <button type="button" class="btn btn-ghost" id="btn-copy">Salin isi file ini</button>
+          <button type="button" class="btn btn-ghost" id="btn-dl-one">Unduh file ini</button>
+        </div>
+        <h3>Dapatkan paketnya</h3>
+        <p class="sub">Unduhan biasa kadang ditelan diam-diam oleh WebView di HP Android. Karena itu ada tiga jalan: unduh ZIP, bagikan ZIP lewat menu Bagikan Android, atau salin isi file satu per satu dari daftar di atas.</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btn-zip">Unduh ZIP paket</button>
+          <button type="button" class="btn btn-ghost" id="btn-share">Simpan ZIP lewat menu Bagikan</button>
+        </div>
+        <p class="kv" id="share-note"></p>
+      </section>
+
+      <section class="card" aria-label="Panduan build" style="margin-top:18px">
+        <h2>4 · Panduan build jalur ini</h2>
+        <div id="guide"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="card" style="margin-top:18px" aria-label="Batas notifikasi dan background">
+    <h2>Batas jujur: notifikasi &amp; “tetap aktif”</h2>
+    <p class="sub">Ini berlaku di semua jalur dan ikut tertulis di README paketmu.</p>
+    <table>
+      <tr><th style="width:34%">Topik</th><th>Fakta</th></tr>
+      <tr><td>Push ke aplikasi tertutup</td><td>Hanya Jalur 2 (Capacitor + FCM native) yang bisa. TWA mewarisi push dari service worker situs (Chrome). <b>WebView tidak bisa</b> — Web Push di WebView berstatus WONTFIX dari Google; hanya notifikasi lokal saat aplikasi terbuka.</td></tr>
+      <tr><td>Foreground service</td><td>Template yang di-generate bertipe <code>dataSync</code>, memakai <code>START_NOT_STICKY</code>, memanggil <code>startForeground()</code> dalam ±5 detik, dan berhenti sendiri lewat <code>onTimeout()</code>. Tipe <code>dataSync</code>/<code>mediaProcessing</code> dibatasi <b>6 jam per 24 jam</b> oleh Android.</td></tr>
+      <tr><td>WorkManager</td><td>Tugas periodik minimal <b>15 menit</b> dan bisa ditunda sistem kapan pun. Bukan push real-time.</td></tr>
+      <tr><td>“Jalan selamanya”</td><td>Tidak ada cara sah di Android 16/17. Generator ini <b>tidak</b> membuat: wake lock tanpa batas, <code>START_STICKY</code> polos, timer self-broadcast, BootReceiver yang menyalakan service, atau <code>REQUEST_IGNORE_BATTERY_OPTIMIZATIONS</code> (dilarang Play kecuali fungsi inti terdampak).</td></tr>
+      <tr><td>FCM di web <span class="badge badge-amber">belum terverifikasi</span></td><td>Klaim “<code>getToken()</code> deprecated, ganti alur FID <code>register()</code>/<code>onRegistered()</code>” <b>belum terverifikasi</b> — kemungkinan mencampur API plugin native Capacitor dengan Firebase JS SDK. Yang pasti: plugin native <code>@capacitor/push-notifications</code> memakai listener <code>registration</code> untuk token; SDK web memakai <code>getToken()</code> dari <code>firebase/messaging</code>. Verifikasi ke dokumentasi Firebase terbaru sebelum produksi.</td></tr>
+    </table>
+  </section>
+
+  <section class="card" style="margin-top:18px" aria-label="Data riset">
+    <h2>Angka versi yang dipakai (riset 3 Des 2026)</h2>
+    <table>
+      <tr><th style="width:30%">Tool</th><th>Angka jujur</th></tr>
+      <tr><td>Google Play</td><td>Target API <b>36</b> wajib untuk aplikasi baru &amp; update sejak 31 Agu 2026.</td></tr>
+      <tr><td>Bubblewrap</td><td>Minimum <b>≥ 1.25.0</b> (sudah target API 36). Versi terbaru yang diketahui per 3 Des 2026: <b>1.28.0</b>.</td></tr>
+      <tr><td>Capacitor</td><td><b>Capacitor 9</b>: Node 24, compile/target SDK 37, minSdk 26 (Android 8). Rilis 30 Nov 2026.</td></tr>
+      <tr><td>Jipok / website-to-apk</td><td>Menurut README repo-nya sendiri: <b>target API 34, min API 29</b> — <b>bukan</b> 36/26. Cukup untuk sideload; untuk Play wajib tambal <code>build.gradle</code> ke target 36 (ada langkahnya di panduan Jalur 3).</td></tr>
+      <tr><td>Dihindari</td><td>gonative-android (diarsip 21 Sep 2023), Web2APK (tanpa target SDK jelas), repo “WebIntoApp/Website2APK” (tidak ditemukan sebagai repo besar — istilah komersial generik).</td></tr>
+    </table>
+    <p class="kv">Sumber acuan: dokumentasi Android Developers (foreground services, target API Play), repo GoogleChromeLabs/bubblewrap, ionic-team/capacitor, Jipok/website-to-apk, dokumentasi Firebase Cloud Messaging. Nilai yang belum terverifikasi ditandai eksplisit di halaman ini, bukan diklaim pasti.</p>
+  </section>
+
+  <footer>Generator ini menyiapkan file &amp; template — bukan compiler APK. Hak atas website yang dibungkus tetap milik pemiliknya: membungkus situs orang lain untuk Play Store melanggar kebijakan Spam Google Play.</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+var state = { track: 1, recommended: 1, currentFile: null, iconImg: null, iconName: "" };
+
+function val(id){ return $(id).value.trim(); }
+function radio(name){ var el = document.querySelector('input[name="'+name+'"]:checked'); return el ? el.value : ""; }
+function hostOf(u){ try { return new URL(u).hostname; } catch(e){ return u.replace(/^https?:\/\//,"").split("/")[0] || u; } }
+function originOf(u){ try { var x = new URL(u); return x.origin; } catch(e){ return "https://" + hostOf(u); } }
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+function recommend(){
+  var own = radio("own"), target = radio("target"), pwa = radio("pwa");
+  if (own === "other") return { track: 3, reason: "Bukan pemilik → Jalur 3 (WebView, sideload). Tanpa akses file/domain, manifest, service worker, web push, dan TWA terverifikasi tidak mungkin dibuat untuk origin itu — generator tidak akan membuatkan file palsu." };
+  if (target === "ios") return { track: 2, reason: "Pemilik + target Android & iOS → Jalur 2 (Capacitor). Satu basis kode untuk dua platform, plus push FCM native." };
+  if (target === "play" && pwa === "yes") return { track: 1, reason: "Pemilik + Play Store + situs sudah PWA → Jalur 1 (TWA). Cara paling ringan dan resmi untuk PWA di Play Store." };
+  if (target === "play") return { track: 1, conditional: true, reason: "Pemilik + Play Store → Jalur 1 (TWA), BERSYARAT: situsmu harus PWA dulu. Paket ini menyertakan manifest.json + sw.js untuk membantumu sampai ke sana; TWA baru terverifikasi setelah keduanya terpasang di domainmu dan assetlinks.json ter-host dengan benar." };
+  return { track: 3, reason: "Pemilik + sideload pribadi → Jalur 3 (WebView) paling cepat. Kalau nanti mau Play Store, naik ke Jalur 1 atau 2 tanpa isi ulang form." };
+}
+
+/* ---------- file generators ---------- */
+function baseData(){
+  return {
+    url: val("f-url") || "https://contoh.id",
+    name: val("f-name") || "Aplikasi Saya",
+    short: (val("f-short") || val("f-name") || "App").slice(0,12),
+    pkg: val("f-pkg") || "id.contoh.app",
+    theme: val("f-theme") || "#0f766e",
+    bg: val("f-bg") || "#ffffff",
+    own: radio("own"), target: radio("target"), pwa: radio("pwa")
+  };
+}
+function manifestJson(d){
+  var m = {
+    id: originOf(d.url) + "/", name: d.name, short_name: d.short,
+    start_url: originOf(d.url) + "/", scope: originOf(d.url) + "/",
+    display: "standalone",
+    display_override: ["window-controls-overlay","standalone"],
+    background_color: d.bg, theme_color: d.theme, lang: "id", dir: "ltr",
+    icons: [
+      { src: "icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }
+    ]
+  };
+  return JSON.stringify(m, null, 2);
+}
+function swJs(){
+  return [
+"// Service worker — cache berversi, navigasi network-first, Background Sync satu kali.",
+"// Periodic Sync hanya untuk PWA ter-install di Chromium (maks 1x/12 jam, <=3 menit/event).",
+"var CACHE = 'app-cache-v1';",
+"var CORE = ['./offline.html'];",
+"self.addEventListener('install', function(e){",
+"  e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(CORE); }).then(function(){ return self.skipWaiting(); }));",
+"});",
+"self.addEventListener('activate', function(e){",
+"  e.waitUntil(caches.keys().then(function(keys){",
+"    return Promise.all(keys.map(function(k){ return k !== CACHE ? caches.delete(k) : null; }));",
+"  }).then(function(){ return self.clients.claim(); }));",
+"});",
+"self.addEventListener('fetch', function(e){",
+"  if (e.request.mode === 'navigate') {",
+"    e.respondWith(fetch(e.request).catch(function(){ return caches.match('./offline.html'); }));",
+"  }",
+"});",
+"self.addEventListener('sync', function(e){",
+"  if (e.tag === 'outbox') { e.waitUntil(Promise.resolve()); /* kirim antrean offline di sini */ }",
+"});",
+"self.addEventListener('push', function(e){",
+"  var data = {}; try { data = e.data ? e.data.json() : {}; } catch(err) {}",
+"  e.waitUntil(self.registration.showNotification(data.title || 'Notifikasi', { body: data.body || '', icon: 'icons/icon-192.png' }));",
+"});"
+  ].join("\n");
+}
+function offlineHtml(d){
+  return "<!doctype html>\n<html lang=\"id\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Offline — " + esc(d.name) + "</title></head>\n<body style=\"font-family:sans-serif;text-align:center;padding:48px 20px\"><h1>Kamu sedang offline</h1><p>" + esc(d.name) + " butuh koneksi internet. Coba lagi setelah tersambung.</p></body></html>";
+}
+function assetlinksJson(d){
+  return JSON.stringify([{
+    relation: ["delegate_permission/common.handle_all_urls"],
+    target: {
+      namespace: "android_app",
+      package_name: d.pkg,
+      sha256_cert_fingerprints: ["GANTI_DENGAN_SHA256_DARI_PLAY_CONSOLE"]
+    }
+  }], null, 2);
+}
+function twaManifest(d){
+  var t = {
+    packageId: d.pkg, host: hostOf(d.url), name: d.name, launcherName: d.short,
+    display: "standalone", themeColor: d.theme, themeColorDark: "#000000",
+    navigationColor: d.theme, backgroundColor: d.bg,
+    enableNotifications: true, startUrl: "/", iconUrl: originOf(d.url) + "/icons/icon-512.png",
+    maskableIconUrl: originOf(d.url) + "/icons/icon-maskable-512.png",
+    appVersion: "1.0.0", webManifestUrl: originOf(d.url) + "/manifest.json",
+    fallbackType: "customtabs", enableSiteSettingsShortcut: true
+  };
+  return JSON.stringify(t, null, 2);
+}
+function capConfig(d){
+  return [
+"import type { CapacitorConfig } from '@capacitor/cli';",
+"",
+"// Capacitor 9 — PENTING: jangan pakai server.url untuk produksi.",
+"// server.url hanya untuk live-reload saat dev. Produksi WAJIB static export",
+"// di folder webDir (berisi index.html hasil build situsmu).",
+"const config: CapacitorConfig = {",
+"  appId: '" + d.pkg + "',",
+"  appName: '" + d.name.replace(/'/g,"") + "',",
+"  webDir: 'dist',",
+"  plugins: {",
+"    PushNotifications: { presentationOptions: ['badge', 'sound', 'alert'] }",
+"  }",
+"};",
+"",
+"export default config;"
+  ].join("\n");
+}
+function capPackage(d){
+  var p = {
+    name: d.pkg.replace(/\./g,"-"), version: "1.0.0", private: true,
+    scripts: { build: "echo 'taruh hasil static export situsmu di dist/'", "cap:sync": "npx cap sync", "cap:android": "npx cap open android" },
+    dependencies: { "@capacitor/core": "^9.0.0", "@capacitor/android": "^9.0.0", "@capacitor/ios": "^9.0.0", "@capacitor/push-notifications": "^9.0.0" },
+    devDependencies: { "@capacitor/cli": "^9.0.0", "typescript": "^5.6.0" },
+    engines: { node: ">=24" }
+  };
+  return JSON.stringify(p, null, 2);
+}
+function fcmSw(){
+  return [
+"// firebase-messaging-sw.js — taruh di ROOT domain (jalur pemilik saja).",
+"// Pakai compat importScripts agar jalan sebagai service worker klasik.",
+"importScripts('https://www.gstatic.com/firebasejs/12.0.0/firebase-app-compat.js');",
+"importScripts('https://www.gstatic.com/firebasejs/12.0.0/firebase-messaging-compat.js');",
+"firebase.initializeApp({",
+"  apiKey: 'GANTI', authDomain: 'GANTI', projectId: 'GANTI',",
+"  messagingSenderId: 'GANTI', appId: 'GANTI'",
+"});",
+"var messaging = firebase.messaging();",
+"messaging.onBackgroundMessage(function(payload){",
+"  var n = payload.notification || {};",
+"  self.registration.showNotification(n.title || 'Notifikasi', { body: n.body || '', icon: '/icons/icon-192.png' });",
+"});",
+"// CATATAN: pengambilan token di sisi web memakai getToken() dari 'firebase/messaging'.",
+"// Klaim alur FID register()/onRegistered() sebagai penggantinya: BELUM TERVERIFIKASI",
+"// (kemungkinan tercampur dengan API plugin native). Cek dokumentasi Firebase terbaru."
+  ].join("\n");
+}
+function oneSignalSw(){
+  return "// OneSignalSDKWorker.js — alternatif push web (SDK v16), taruh di root domain.\nimportScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');\n// Kuota Free (web push 10.000/kirim; mobile dibatasi MAU) — angka dari halaman OneSignal, bisa berubah; verifikasi sebelum produksi.";
+}
+function webapkConf(d){
+  return [
+"# webapk.conf — pola Jipok/website-to-apk (MIT)",
+"# Angka jujur tool ini (README repo): target API 34, min API 29.",
+"# Untuk Play Store wajib tambal build.gradle ke target 36 — lihat README paket ini.",
+"mainURL=" + d.url,
+"appName=" + d.name,
+"package=" + d.pkg,
+"allowSubdomains=true",
+"themeColor=" + d.theme,
+"# deepLinkHost=" + hostOf(d.url),
+"# userscript= (opsional) path berkas JS yang disuntikkan ke halaman"
+  ].join("\n");
+}
+function mainActivity(d){
+  return [
+"package " + d.pkg + ";",
+"",
+"import android.annotation.SuppressLint;",
+"import android.net.Uri;",
+"import android.os.Bundle;",
+"import android.webkit.WebSettings;",
+"import android.webkit.WebView;",
+"import android.webkit.WebViewClient;",
+"import androidx.appcompat.app.AppCompatActivity;",
+"",
+"// Template WebView dengan DEFAULT AMAN (spesifikasi, bukan diam-diam):",
+"//  - file access & content access MATI",
+"//  - mixed content DITOLAK (MIXED_CONTENT_NEVER_ALLOW)",
+"//  - cleartext MATI kecuali localhost (lihat network_security_config)",
+"//  - Safe Browsing AKTIF",
+"public class MainActivity extends AppCompatActivity {",
+"    private WebView webView;",
+"",
+"    @SuppressLint(\"SetJavaScriptEnabled\")",
+"    @Override protected void onCreate(Bundle savedInstanceState) {",
+"        super.onCreate(savedInstanceState);",
+"        webView = new WebView(this);",
+"        setContentView(webView);",
+"        WebSettings s = webView.getSettings();",
+"        s.setJavaScriptEnabled(true);",
+"        s.setDomStorageEnabled(true);",
+"        s.setAllowFileAccess(false);",
+"        s.setAllowContentAccess(false);",
+"        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);",
+"        s.setSafeBrowsingEnabled(true);",
+"        webView.setWebViewClient(new WebViewClient() {",
+"            @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {",
+"                Uri u = Uri.parse(url);",
+"                String host = u.getHost();",
+"                if (host != null && host.endsWith(\"" + hostOf(d.url) + "\")) return false;",
+"                return true; // tautan luar: jangan muat di WebView ini",
+"            }",
+"        });",
+"        webView.loadUrl(\"" + d.url + "\");",
+"    }",
+"",
+"    @Override public void onBackPressed() {",
+"        if (webView != null && webView.canGoBack()) webView.goBack();",
+"        else super.onBackPressed();",
+"    }",
+"}"
+  ].join("\n");
+}
+function androidManifestXml(d){
+  return [
+"<?xml version=\"1.0\" encoding=\"utf-8\"?>",
+"<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"",
+"    package=\"" + d.pkg + "\">",
+"    <uses-permission android:name=\"android.permission.INTERNET\" />",
+"    <uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\" />",
+"    <uses-permission android:name=\"android.permission.FOREGROUND_SERVICE\" />",
+"    <uses-permission android:name=\"android.permission.FOREGROUND_SERVICE_DATA_SYNC\" />",
+"    <application android:label=\"" + esc(d.name) + "\"",
+"        android:usesCleartextTraffic=\"false\"",
+"        android:networkSecurityConfig=\"@xml/network_security_config\">",
+"        <activity android:name=\".MainActivity\" android:exported=\"true\">",
+"            <intent-filter>",
+"                <action android:name=\"android.intent.action.MAIN\" />",
+"                <category android:name=\"android.intent.category.LAUNCHER\" />",
+"            </intent-filter>",
+"        </activity>",
+"        <service android:name=\".SyncService\"",
+"            android:foregroundServiceType=\"dataSync\" android:exported=\"false\" />",
+"    </application>",
+"</manifest>",
+"",
+"<!-- network_security_config.xml (res/xml): cleartext hanya untuk localhost -->",
+"<!-- <network-security-config><base-config cleartextTrafficPermitted=\"false\"/>",
+"     <domain-config cleartextTrafficPermitted=\"true\"><domain includeSubdomains=\"false\">localhost</domain></domain-config></network-security-config> -->"
+  ].join("\n");
+}
+function syncService(){
+  return [
+"package app.generated;",
+"",
+"import android.app.Notification;",
+"import android.app.NotificationChannel;",
+"import android.app.NotificationManager;",
+"import android.app.Service;",
+"import android.content.Intent;",
+"import android.content.pm.ServiceInfo;",
+"import android.os.Build;",
+"import android.os.IBinder;",
+"",
+"// Foreground service bertipe dataSync — sesuai aturan Android 16/17:",
+"// startForeground < 5 detik, START_NOT_STICKY, onTimeout -> stopSelf.",
+"// Batas sistem: tipe dataSync maks 6 jam per 24 jam. Ini BUKAN push &",
+"// BUKAN cara membuat aplikasi jalan selamanya.",
+"public class SyncService extends Service {",
+"    private static final String CHANNEL = \"sync\";",
+"    @Override public void onCreate() {",
+"        super.onCreate();",
+"        NotificationManager nm = getSystemService(NotificationManager.class);",
+"        nm.createNotificationChannel(new NotificationChannel(CHANNEL, \"Sinkronisasi\", NotificationManager.IMPORTANCE_LOW));",
+"        Notification n = new Notification.Builder(this, CHANNEL)",
+"            .setContentTitle(\"Sinkronisasi data\").setSmallIcon(android.R.drawable.stat_notify_sync).build();",
+"        if (Build.VERSION.SDK_INT >= 34) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);",
+"        else startForeground(1, n);",
+"    }",
+"    @Override public int onStartCommand(Intent i, int flags, int id) { return START_NOT_STICKY; }",
+"    @Override public void onTimeout(int startId) { stopSelf(); }",
+"    @Override public IBinder onBind(Intent i) { return null; }",
+"}"
+  ].join("\n");
+}
+function syncWorker(){
+  return [
+"package app.generated;",
+"",
+"import android.content.Context;",
+"import androidx.annotation.NonNull;",
+"import androidx.work.Worker;",
+"import androidx.work.WorkerParameters;",
+"",
+"// WorkManager: periodik minimal 15 menit & bisa ditunda sistem.",
+"// Pakai untuk sinkronisasi berkala, bukan notifikasi real-time.",
+"public class SyncWorker extends Worker {",
+"    public SyncWorker(@NonNull Context c, @NonNull WorkerParameters p) { super(c, p); }",
+"    @NonNull @Override public Result doWork() {",
+"        // TODO: ambil data terbaru di sini (hanya saat aplikasi diizinkan sistem)",
+"        return Result.success();",
+"    }",
+"}"
+  ].join("\n");
+}
+function readme(d, track){
+  var L = [];
+  L.push("# " + d.name + " — Paket Website to App (Jalur " + track + ")");
+  L.push("");
+  L.push("URL: " + d.url + "  |  Package: " + d.pkg + "  |  Dibuat: 3 Des 2026 (generator v3.1)");
+  L.push("");
+  if (track === 1) {
+    L.push("## Jalur 1 — TWA via Bubblewrap");
+    L.push("1. Host file situs: manifest.json, sw.js, offline.html, folder icons/ di root domain.");
+    L.push("2. Install Bubblewrap (minimum >= 1.25.0; terbaru diketahui 1.28.0 per 3 Des 2026): npm i -g @bubblewrap/cli");
+    L.push("3. bubblewrap init --manifest " + originOf(d.url) + "/manifest.json");
+    L.push("4. bubblewrap build  -> menghasilkan AAB/APK.");
+    L.push("5. Upload AAB ke Play Console, aktifkan Play App Signing.");
+    L.push("6. Ambil fingerprint SHA-256: Play Console -> Setup -> App signing -> 'SHA-256 certificate fingerprint'.");
+    L.push("7. Ganti PLACEHOLDER di assetlinks.json paket ini dengan fingerprint itu, lalu host di:");
+    L.push("   " + originOf(d.url) + "/.well-known/assetlinks.json");
+    L.push("   Tanpa langkah 6-7, TWA jatuh ke Custom Tab (URL bar tampil) — bukan TWA terverifikasi.");
+    L.push("8. Uji: Chrome DevTools -> Application -> Manifest; chrome://web-app-internals; Play closed test (wajib untuk akun personal baru).");
+    L.push("");
+    L.push("Push: delegasi notifikasi service worker situs (enableNotifications: true) + izin POST_NOTIFICATIONS Android 13+. Tidak ada keep-alive di luar Chrome.");
+  } else if (track === 2) {
+    L.push("## Jalur 2 — Capacitor 9");
+    L.push("Syarat: Node 24, Android Studio. Capacitor 9: compile/target SDK 37, minSdk 26.");
+    L.push("1. npm install  (package.json paket ini)");
+    L.push("2. Buat static export situsmu ke folder dist/ (index.html di dalamnya).");
+    L.push("   JANGAN pakai server.url untuk produksi — itu hanya live-reload dev.");
+    L.push("3. npx cap add android   (dan: npx cap add ios untuk iOS)");
+    L.push("4. npx cap sync");
+    L.push("5. Push native: daftarkan proyek Firebase, taruh google-services.json di android/app/,");
+    L.push("   pakai @capacitor/push-notifications (listener 'registration' untuk token FCM).");
+    L.push("   File web opsional: firebase-messaging-sw.js / OneSignalSDKWorker.js di root domain.");
+    L.push("6. Build AAB di Android Studio -> Play Console (target API 36 wajib sejak 31 Agu 2026).");
+  } else {
+    L.push("## Jalur 3 — WebView wrapper (sideload)");
+    L.push("Tool acuan: Jipok/website-to-apk (MIT). Angka jujur dari README repo-nya:");
+    L.push("target API 34, min API 29 — BUKAN 36/26.");
+    L.push("1. ./make.sh keygen");
+    L.push("2. Sesuaikan webapk.conf paket ini.");
+    L.push("3. ./make.sh build  -> APK untuk sideload pribadi.");
+    L.push("4. (Hanya bila mau Play) Tambal target SDK: di build.gradle ubah targetSdkVersion/compileSdk");
+    L.push("   dari 34 menjadi 36, uji ulang, baru build AAB. Tanpa tambalan ini Play menolak upload.");
+    L.push("Alternatif on-device: shiaho777/web-to-app (builder langsung di HP).");
+    L.push("");
+    L.push("PERINGATAN: server push ke aplikasi tertutup TIDAK BISA di WebView (WONTFIX Google).");
+    L.push("Hanya notifikasi lokal saat aplikasi terbuka. Membungkus situs orang lain ke Play Store");
+    L.push("melanggar kebijakan Spam Google Play — jalur ini untuk pemakaian pribadi.");
+    L.push("MainActivity.java paket ini memakai default aman: file/content access mati, mixed content");
+    L.push("ditolak, cleartext mati kecuali localhost, Safe Browsing aktif.");
+  }
+  L.push("");
+  L.push("## Batas background (semua jalur)");
+  L.push("- Foreground service dataSync: maks 6 jam/24 jam; START_NOT_STICKY; onTimeout -> stopSelf.");
+  L.push("- WorkManager periodik: minimal 15 menit, bisa ditunda sistem.");
+  L.push("- Tidak ada cara sah menjalankan aplikasi selamanya di background di Android 16/17.");
+  return L.join("\n");
+}
+
+function buildFiles(){
+  var d = baseData(), t = state.track, files = {};
+  files["README.md"] = readme(d, t);
+  if (t === 1) {
+    files["manifest.json"] = manifestJson(d);
+    files["twa-manifest.json"] = twaManifest(d);
+    files["assetlinks.json"] = assetlinksJson(d);
+    files["sw.js"] = swJs();
+    files["offline.html"] = offlineHtml(d);
+  } else if (t === 2) {
+    files["capacitor.config.ts"] = capConfig(d);
+    files["package.json"] = capPackage(d);
+    files["manifest.json"] = manifestJson(d);
+    files["sw.js"] = swJs();
+    files["offline.html"] = offlineHtml(d);
+    files["firebase-messaging-sw.js"] = fcmSw();
+    files["OneSignalSDKWorker.js"] = oneSignalSw();
+    files["CATATAN-ANDROID.txt"] = "Capacitor 9 menghasilkan proyek android/ lewat: npx cap add android\ncompile/target SDK 37, minSdk 26, Node 24.\nTaruh google-services.json (Firebase) di android/app/ untuk push FCM native.\nJangan pakai server.url untuk produksi — pakai static export di webDir (dist/).";
+  } else {
+    files["webapk.conf"] = webapkConf(d);
+    files["MainActivity.java"] = mainActivity(d);
+    files["AndroidManifest.xml"] = androidManifestXml(d);
+    files["SyncService.java"] = syncService();
+    files["SyncWorker.java"] = syncWorker();
+  }
+  return files;
+}
+
+/* ---------- icons (rendered PNG via canvas) ---------- */
+function drawIcon(size, maskable){
+  return new Promise(function(resolve){
+    var c = document.createElement("canvas"); c.width = size; c.height = size;
+    var x = c.getContext("2d");
+    x.fillStyle = val("f-theme") || "#0f766e"; x.fillRect(0,0,size,size);
+    var pad = maskable ? size*0.22 : size*0.08;
+    if (state.iconImg) {
+      var img = state.iconImg, s = Math.min((size-pad*2)/img.width,(size-pad*2)/img.height);
+      var w = img.width*s, h = img.height*s;
+      x.drawImage(img,(size-w)/2,(size-h)/2,w,h);
+    } else {
+      var em = val("f-emoji") || "🌐";
+      x.font = Math.floor(size*0.52)+"px serif"; x.textAlign="center"; x.textBaseline="middle";
+      x.fillText(em, size/2, size/2+size*0.02);
+    }
+    c.toBlob(function(b){ b.arrayBuffer().then(function(ab){ resolve(new Uint8Array(ab)); }); }, "image/png");
+  });
+}
+
+/* ---------- ZIP (store, no library) ---------- */
+var crcTable = null;
+function crc32(data){
+  if (!crcTable){ crcTable = []; for (var n=0;n<256;n++){ var c=n; for (var k=0;k<8;k++) c = (c&1) ? (0xEDB88320 ^ (c>>>1)) : (c>>>1); crcTable[n]=c>>>0; } }
+  var crc = 0xFFFFFFFF;
+  for (var i=0;i<data.length;i++) crc = crcTable[(crc ^ data[i]) & 0xFF] ^ (crc>>>8);
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+function makeZip(entries){
+  var enc = new TextEncoder(), chunks = [], central = [], offset = 0;
+  entries.forEach(function(e){
+    var name = enc.encode(e.name), data = (typeof e.data === "string") ? enc.encode(e.data) : e.data;
+    var crc = crc32(data);
+    var lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true); lh.setUint16(4,20,true); lh.setUint16(8,0,true);
+    lh.setUint32(10,crc,true); lh.setUint32(14,data.length,true); lh.setUint32(18,data.length,true);
+    lh.setUint16(22,name.length,true);
+    chunks.push(new Uint8Array(lh.buffer), name, data);
+    var ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true); ch.setUint16(4,20,true); ch.setUint16(6,20,true);
+    ch.setUint32(16,crc,true); ch.setUint32(20,data.length,true); ch.setUint32(24,data.length,true);
+    ch.setUint16(28,name.length,true); ch.setUint32(42,offset,true);
+    central.push(new Uint8Array(ch.buffer), name);
+    offset += 30 + name.length + data.length;
+  });
+  var cdSize = central.reduce(function(a,c){ return a+c.length; },0);
+  var end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true); end.setUint16(8,entries.length,true); end.setUint16(10,entries.length,true);
+  end.setUint32(12,cdSize,true); end.setUint32(16,offset,true);
+  var all = chunks.concat(central, [new Uint8Array(end.buffer)]);
+  return new Blob(all, { type: "application/zip" });
+}
+async function buildZipBlob(){
+  var files = buildFiles(), entries = [];
+  Object.keys(files).forEach(function(k){ entries.push({ name: k, data: files[k] }); });
+  if (state.track !== 3) {
+    entries.push({ name: "icons/icon-192.png", data: await drawIcon(192,false) });
+    entries.push({ name: "icons/icon-512.png", data: await drawIcon(512,false) });
+    entries.push({ name: "icons/icon-maskable-512.png", data: await drawIcon(512,true) });
+  } else {
+    entries.push({ name: "icons/icon-512.png", data: await drawIcon(512,false) });
+  }
+  return makeZip(entries);
+}
+
+/* ---------- UI render ---------- */
+var guides = {
+  1: "<ol class='steps'>"
+    + "<li>Host <code>manifest.json</code>, <code>sw.js</code>, <code>offline.html</code>, dan folder <code>icons/</code> di root domainmu. Pastikan situs sudah PWA (bisa di-install dari Chrome) — rekomendasi jalur ini <b>bersyarat</b> pada itu.</li>"
+    + "<li>Install Bubblewrap (minimum <b>≥ 1.25.0</b>; terbaru diketahui <b>1.28.0</b>, 3 Des 2026): <code>npm i -g @bubblewrap/cli</code>. Alternatif tanpa CLI: PWABuilder.</li>"
+    + "<li>Jalankan <code>bubblewrap init --manifest &lt;url-manifest-situsmu&gt;</code>, lalu <code>bubblewrap build</code>.</li>"
+    + "<li>Upload AAB ke Play Console dan aktifkan <b>Play App Signing</b>.</li>"
+    + "<li><b>Langkah fingerprint (jangan dilewati):</b> buka Play Console → <i>Setup → App signing</i>, salin <b>SHA-256 certificate fingerprint</b>. File <code>assetlinks.json</code> dari paket ini masih berisi <span class='badge badge-amber'>PLACEHOLDER</span> — ganti dengan fingerprint itu.</li>"
+    + "<li>Host hasilnya di <code>https://domainmu/.well-known/assetlinks.json</code>. Tanpa ini TWA jatuh ke Custom Tab dengan URL bar.</li>"
+    + "<li>Uji: DevTools → Application → Manifest, <code>chrome://web-app-internals</code>, dan Play closed test (wajib untuk akun personal baru).</li></ol>"
+    + "<div class='alert alert-ok'>Push di jalur ini = delegasi notifikasi service worker situsmu (<code>enableNotifications: true</code>) + izin <code>POST_NOTIFICATIONS</code> Android 13+. Tidak ada keep-alive di luar Chrome.</div>",
+  2: "<ol class='steps'>"
+    + "<li>Siapkan Node <b>24</b> dan Android Studio. Jalankan <code>npm install</code> dengan <code>package.json</code> paket ini (Capacitor 9, target SDK 37, minSdk 26).</li>"
+    + "<li>Buat <b>static export</b> situsmu ke folder <code>dist/</code>. <b>Jangan pakai <code>server.url</code> untuk produksi</b> — itu hanya live-reload saat dev; produksi membaca <code>webDir</code>.</li>"
+    + "<li><code>npx cap init</code> → <code>npx cap add android</code> (tambah <code>ios</code> bila perlu) → <code>npx cap sync</code>.</li>"
+    + "<li>Push native: buat proyek Firebase, taruh <code>google-services.json</code> di <code>android/app/</code>, dengarkan event <code>registration</code> dari <code>@capacitor/push-notifications</code>. Ini satu-satunya jalur di generator ini dengan push native ke aplikasi tertutup.</li>"
+    + "<li>Untuk web push pendamping, taruh <code>firebase-messaging-sw.js</code> atau <code>OneSignalSDKWorker.js</code> di root domain. <span class='badge badge-amber'>belum terverifikasi</span> klaim alur FID <code>register()</code> menggantikan <code>getToken()</code> — lihat tabel batas jujur di bawah.</li>"
+    + "<li>Build AAB di Android Studio → Play Console (target API 36 wajib sejak 31 Agu 2026).</li></ol>",
+  3: "<ol class='steps'>"
+    + "<li>Unduh tool Jipok/website-to-apk (MIT). Angka jujur dari README-nya: <b>target API 34, min API 29</b> — cukup untuk sideload, <b>belum</b> memenuhi syarat Play.</li>"
+    + "<li>Jalankan <code>./make.sh keygen</code>, sesuaikan <code>webapk.conf</code> dari paket ini, lalu <code>./make.sh build</code>.</li>"
+    + "<li>Pasang APK di HP-mu sendiri (sideload). Alternatif builder langsung di HP: shiaho777/web-to-app.</li>"
+    + "<li><b>Langkah tambal target (hanya bila mau Play):</b> edit <code>build.gradle</code> — ubah <code>targetSdkVersion</code> &amp; <code>compileSdk</code> dari 34 menjadi <b>36</b>, uji ulang aplikasi, baru build AAB. Tanpa tambalan ini Play menolak upload.</li>"
+    + "<li>Template <code>MainActivity.java</code> paket ini sudah berkunci aman: <code>setAllowFileAccess(false)</code>, <code>setAllowContentAccess(false)</code>, mixed content <code>NEVER_ALLOW</code>, cleartext mati kecuali localhost, Safe Browsing aktif.</li></ol>"
+    + "<div class='alert alert-red'><b>Jujur soal push:</b> server push ke aplikasi tertutup <b>tidak bisa</b> di WebView (Web Push in WebView = WONTFIX Google). Yang bisa hanya notifikasi lokal saat aplikasi terbuka; polling foreground service bukan push asli dan boros baterai.</div>"
+};
+
+function render(){
+  var d = baseData();
+  // FR-10: bukan pemilik tidak pernah menghasilkan file push / assetlinks / TWA.
+  // Jalur dipaksa ke 3 selama kepemilikan = bukan milik saya.
+  if (d.own === "other") state.track = 3;
+  var rec = recommend();
+  state.recommended = rec.track;
+  var box = $("rec-box");
+  box.innerHTML = "<p style='margin:0 0 6px'><span class='badge " + (rec.conditional ? "badge-amber" : "badge-ok") + "'>Rekomendasi: Jalur " + rec.track + (rec.conditional ? " · bersyarat" : "") + "</span></p><p style='margin:0;font-size:14.5px'>" + esc(rec.reason) + "</p>"
+    + (state.track !== rec.track ? "<p class='kv' style='margin:6px 0 0'>Kamu sedang melihat Jalur " + state.track + " (pilihan manual). Rekomendasi otomatisnya Jalur " + rec.track + ".</p>" : "");
+  document.querySelectorAll(".track-btn").forEach(function(b){
+    var t = parseInt(b.getAttribute("data-track"),10);
+    b.classList.toggle("active", t === state.track);
+    b.classList.toggle("rec", t === rec.track);
+  });
+  var warn = "";
+  if (state.track === 3) warn = "<div class='alert alert-amber'><b>Jalur sideload.</b> " + (d.own === "other" ? "Membungkus situs orang lain untuk Play Store melanggar kebijakan Spam Google Play — jalur ini untuk pemakaian pribadi saja. Mode bukan pemilik tidak menghasilkan file push maupun assetlinks terverifikasi." : "Untuk pemakaian pribadi. Push server ke aplikasi tertutup tidak tersedia di WebView.") + "</div>";
+  if (state.track === 1 && d.own === "other") warn = "<div class='alert alert-red'><b>Tidak bisa dipakai:</b> TWA butuh hosting <code>assetlinks.json</code> di domain situs — mustahil untuk situs yang bukan milikmu. Pakai Jalur 3.</div>";
+  if (state.track === 2 && d.own === "other") warn = "<div class='alert alert-red'><b>Tidak jujur bila dilanjutkan:</b> push native &amp; rilis toko untuk situs orang lain butuh kepemilikan/izin pemilik situs. Untuk situs bukan milikmu, pakai Jalur 3 (pribadi).</div>";
+  $("track-warn").innerHTML = warn;
+  // preview
+  $("pv-bar").style.background = d.theme;
+  $("pv-btn").style.background = d.theme;
+  $("pv-name").textContent = d.name;
+  $("pv-url").textContent = hostOf(d.url);
+  var pvIcon = $("pv-icon");
+  pvIcon.style.background = d.theme;
+  if (state.iconImg) pvIcon.innerHTML = "<img alt='Ikon aplikasi' src='" + state.iconImg.src + "'>";
+  else pvIcon.textContent = val("f-emoji") || "🌐";
+  // files
+  var files = buildFiles();
+  var names = Object.keys(files);
+  if (!state.currentFile || !files[state.currentFile]) state.currentFile = names[0];
+  $("file-count").textContent = names.length + " file teks + ikon PNG";
+  var fl = $("filelist"); fl.innerHTML = "";
+  names.forEach(function(n){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "file-chip" + (n === state.currentFile ? " active" : "");
+    b.textContent = n;
+    b.addEventListener("click", function(){ state.currentFile = n; render(); });
+    fl.appendChild(b);
+  });
+  $("codeview").textContent = files[state.currentFile];
+  $("guide").innerHTML = guides[state.track];
+  // validation
+  var urlOk = /^https:\/\//i.test(d.url) || /^http:\/\/localhost/i.test(d.url);
+  $("e-url").classList.toggle("on", !urlOk);
+  $("e-name").classList.toggle("on", !val("f-name"));
+  var canShare = !!(navigator.canShare && navigator.share);
+  $("share-note").textContent = canShare ? "Menu Bagikan didukung browser ini — ZIP bisa disimpan ke Drive/Files dari sana." : "Menu Bagikan (Web Share API) tidak terdeteksi di browser ini. Pakai Unduh ZIP, atau salin isi file satu per satu — keduanya tetap jalan.";
+}
+
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("on");
+  setTimeout(function(){ t.classList.remove("on"); }, 3400);
+}
+function downloadBlob(blob, name){
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 800);
+}
+
+/* ---------- events ---------- */
+document.querySelectorAll("#form input, #form select").forEach(function(el){
+  el.addEventListener("input", render); el.addEventListener("change", render);
+});
+document.querySelectorAll(".track-btn").forEach(function(b){
+  b.addEventListener("click", function(){ state.track = parseInt(b.getAttribute("data-track"),10); render(); });
+});
+$("f-icon").addEventListener("change", function(){
+  var f = this.files && this.files[0]; if (!f) return;
+  var img = new Image();
+  img.onload = function(){
+    state.iconImg = img; state.iconName = f.name;
+    var okSize = img.width >= 192 && img.height >= 192;
+    $("icon-info").innerHTML = "Ikon: " + esc(f.name) + " — " + img.width + "×" + img.height + "px. " + (okSize ? "Memenuhi syarat minimal 192px; versi 512 &amp; maskable dibuat dari berkas ini." : "<b style='color:var(--red)'>Di bawah 192px — hasil resize akan pecah. Pakai berkas ≥512px.</b>");
+    render();
+  };
+  img.src = URL.createObjectURL(f);
+});
+$("btn-copy").addEventListener("click", function(){
+  var files = buildFiles(), text = files[state.currentFile] || "";
+  function done(){ toast("Isi " + state.currentFile + " disalin — tempel di editor teks lalu simpan dengan nama file yang sama."); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+  else fallback();
+  function fallback(){
+    var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta);
+    ta.select(); try { document.execCommand("copy"); done(); } catch(e){ toast("Salin otomatis gagal — blok teks di kotak kode lalu salin manual."); }
+    ta.remove();
+  }
+});
+$("btn-dl-one").addEventListener("click", function(){
+  var files = buildFiles();
+  downloadBlob(new Blob([files[state.currentFile]], { type: "text/plain" }), state.currentFile);
+  toast("Mengunduh " + state.currentFile + " — cek folder unduhan perangkatmu.");
+});
+$("btn-zip").addEventListener("click", async function(){
+  var blob = await buildZipBlob();
+  downloadBlob(blob, "website-to-app-jalur" + state.track + ".zip");
+  toast("ZIP dibuat di browser & unduhan dimulai — cek folder unduhan. Kalau tidak muncul di HP, pakai tombol Bagikan atau salin isi file.");
+});
+$("btn-share").addEventListener("click", async function(){
+  try {
+    var blob = await buildZipBlob();
+    var file = new File([blob], "website-to-app-jalur" + state.track + ".zip", { type: "application/zip" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: "Paket Website to App" });
+      toast("Menu Bagikan dibuka — pilih Drive/Files untuk menyimpan ZIP.");
+    } else {
+      toast("Menu Bagikan untuk file tidak didukung di browser ini. Pakai Unduh ZIP atau salin isi file.");
+    }
+  } catch(e) {
+    if (e && e.name !== "AbortError") toast("Bagikan dibatalkan/gagal — pakai Unduh ZIP atau salin isi file.");
+  }
+});
+render();
+</script>
+</body>
+</html>
