@@ -572,6 +572,7 @@ function readme(d, track){
     L.push("6. Build AAB di Android Studio -> Play Console (target API 36 wajib sejak 31 Agu 2026).");
   } else {
     L.push("## Jalur 3 — WebView wrapper (sideload)");
+    L.push("### Opsi A: build di PC pakai Jipok/website-to-apk");
     L.push("Tool acuan: Jipok/website-to-apk (MIT). Angka jujur dari README repo-nya:");
     L.push("target API 34, min API 29 — BUKAN 36/26.");
     L.push("1. ./make.sh keygen");
@@ -579,7 +580,18 @@ function readme(d, track){
     L.push("3. ./make.sh build  -> APK untuk sideload pribadi.");
     L.push("4. (Hanya bila mau Play) Tambal target SDK: di build.gradle ubah targetSdkVersion/compileSdk");
     L.push("   dari 34 menjadi 36, uji ulang, baru build AAB. Tanpa tambalan ini Play menolak upload.");
-    L.push("Alternatif on-device: shiaho777/web-to-app (builder langsung di HP).");
+    L.push("");
+    L.push("### Opsi B: build langsung di HP (tanpa PC) — shiaho777/web-to-app");
+    L.push("web-to-app adalah aplikasi Android yang membangun APK wrapper WebView");
+    L.push("langsung di HP itu sendiri, tanpa PC.");
+    L.push("1. Unduh aplikasinya dari halaman Releases repo GitHub shiaho777/web-to-app, pasang di HP.");
+    L.push("2. Buka aplikasinya, masukkan URL, nama aplikasi, dan ikon (samakan dengan form generator).");
+    L.push("3. Build dari dalam aplikasi itu, tunggu sampai APK jadi.");
+    L.push("4. Pasang APK hasil build-nya (sideload pribadi).");
+    L.push("Batas Opsi B: hasilnya tetap wrapper WebView — server push ke aplikasi tertutup");
+    L.push("tetap tidak bisa (WONTFIX Google). Hanya untuk sideload pribadi, bukan Play Store.");
+    L.push("Target SDK hasil build tergantung template bawaan tool web-to-app itu sendiri,");
+    L.push("bukan ditentukan generator ini (tidak ada angka target SDK yang diklaim di sini).");
     L.push("");
     L.push("PERINGATAN: server push ke aplikasi tertutup TIDAK BISA di WebView (WONTFIX Google).");
     L.push("Hanya notifikasi lokal saat aplikasi terbuka. Membungkus situs orang lain ke Play Store");
@@ -706,12 +718,21 @@ var guides = {
     + "<li>Push native: buat proyek Firebase, taruh <code>google-services.json</code> di <code>android/app/</code>, dengarkan event <code>registration</code> dari <code>@capacitor/push-notifications</code>. Ini satu-satunya jalur di generator ini dengan push native ke aplikasi tertutup.</li>"
     + "<li>Untuk web push pendamping, taruh <code>firebase-messaging-sw.js</code> atau <code>OneSignalSDKWorker.js</code> di root domain. <span class='badge badge-amber'>belum terverifikasi</span> klaim alur FID <code>register()</code> menggantikan <code>getToken()</code> — lihat tabel batas jujur di bawah.</li>"
     + "<li>Build AAB di Android Studio → Play Console (target API 36 wajib sejak 31 Agu 2026).</li></ol>",
-  3: "<ol class='steps'>"
+  3: "<h3 style='margin:4px 0 6px'>Opsi A: build di PC pakai Jipok/website-to-apk</h3>"
+    + "<ol class='steps'>"
     + "<li>Unduh tool Jipok/website-to-apk (MIT). Angka jujur dari README-nya: <b>target API 34, min API 29</b> — cukup untuk sideload, <b>belum</b> memenuhi syarat Play.</li>"
     + "<li>Jalankan <code>./make.sh keygen</code>, sesuaikan <code>webapk.conf</code> dari paket ini, lalu <code>./make.sh build</code>.</li>"
-    + "<li>Pasang APK di HP-mu sendiri (sideload). Alternatif builder langsung di HP: shiaho777/web-to-app.</li>"
+    + "<li>Pasang APK di HP-mu sendiri (sideload).</li>"
     + "<li><b>Langkah tambal target (hanya bila mau Play):</b> edit <code>build.gradle</code> — ubah <code>targetSdkVersion</code> &amp; <code>compileSdk</code> dari 34 menjadi <b>36</b>, uji ulang aplikasi, baru build AAB. Tanpa tambalan ini Play menolak upload.</li>"
     + "<li>Template <code>MainActivity.java</code> paket ini sudah berkunci aman: <code>setAllowFileAccess(false)</code>, <code>setAllowContentAccess(false)</code>, mixed content <code>NEVER_ALLOW</code>, cleartext mati kecuali localhost, Safe Browsing aktif.</li></ol>"
+    + "<h3 style='margin:20px 0 6px;padding-top:16px;border-top:1px solid var(--line)'>Opsi B: build langsung di HP (tanpa PC)</h3>"
+    + "<p style='margin:0 0 8px;font-size:14.5px'>Pakai <b>shiaho777/web-to-app</b> (repo GitHub, ±7,4 ribu bintang per riset Des 2026) — sebuah <b>aplikasi Android yang membangun APK wrapper WebView langsung di HP itu sendiri</b>, tanpa PC, tanpa Android Studio, tanpa Gradle di komputer. Cocok kalau kamu tidak punya PC atau hanya ingin hasil sideload yang cepat.</p>"
+    + "<ol class='steps'>"
+    + "<li>Unduh aplikasi web-to-app dari halaman <b>Releases</b> di repo GitHub <code>shiaho777/web-to-app</code>, lalu pasang APK-nya di HP (izinkan instalasi dari sumber ini bila Android memintanya).</li>"
+    + "<li>Buka web-to-app, masukkan <b>URL website</b>, <b>nama aplikasi</b>, dan <b>ikon</b> — pakai nilai yang sama seperti form di halaman ini (URL, nama, dan ikon 512 dari paket ini bisa dipakai ulang).</li>"
+    + "<li>Ketuk tombol build di dalam aplikasi itu dan tunggu prosesnya selesai — APK wrapper dibuat on-device di HP-mu.</li>"
+    + "<li>Pasang APK hasil build-nya (sideload) dan buka untuk memastikan situs termuat dengan benar.</li></ol>"
+    + "<div class='alert alert-amber'><b>Batas jujur Opsi B:</b> hasilnya <b>tetap wrapper WebView</b> — sama seperti Opsi A, server push ke aplikasi tertutup <b>tetap tidak bisa</b> (Web Push di WebView = WONTFIX Google). Opsi ini untuk <b>sideload pribadi saja, bukan untuk Play Store</b>. Target SDK hasil build-nya <b>tergantung template bawaan tool web-to-app itu sendiri</b>, bukan ditentukan generator ini — generator tidak mengklaim angka target SDK tertentu untuk tool tersebut.</div>"
     + "<div class='alert alert-red'><b>Jujur soal push:</b> server push ke aplikasi tertutup <b>tidak bisa</b> di WebView (Web Push in WebView = WONTFIX Google). Yang bisa hanya notifikasi lokal saat aplikasi terbuka; polling foreground service bukan push asli dan boros baterai.</div>"
 };
 
